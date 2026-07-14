@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Notification Alarm</string>
+    <string name="perm_missing_title">Yêu cầu quyền truy cập</string>
+    <string name="perm_missing_desc">Ứng dụng cần quyền \"Truy cập thông báo\" để phát hiện khi có thông báo kết thúc phiên từ Pi Network hoặc bất kỳ ứng dụng nào khác để phát chuông báo động.</string>
+    <string name="grant_permission">CẤP QUYỀN TRONG CÀI ĐẶT</string>
+    <string name="add_app_trigger">Thêm ứng dụng theo dõi</string>
+    <string name="active_monitoring">Hệ thống đang hoạt động</string>
+    <string name="inactive_monitoring">Hệ thống chưa hoạt động</string>
+    <string name="dismiss_alarm">TẮT CHUÔNG BÁO THỨC</string>
+    <string name="open_app">MỞ ỨNG DỤNG NGAY</string>
+    <string name="test_alarm">Thử chuông</string>
+    <string name="delete">Xóa</string>
+    <string name="save">LƯU CÀI ĐẶT</string>
+    <string name="keyword_hint">Từ khóa lọc (ví dụ: \"tia sét\"). Trống để báo bất kỳ thông báo nào</string>
+    <string name="sound_option">Phát chuông báo động</string>
+    <string name="vibrate_option">Rung thiết bị</string>
+    <string name="search_apps_hint">Tìm kiếm ứng dụng...</string>
+    <string name="monitored_apps_header">Danh sách ứng dụng theo dõi</string>
+    <string name="trigger_history_header">Lịch sử kích hoạt chuông</string>
+    <string name="clear_history">Xóa lịch sử</string>
+    <string name="empty_triggers">Chưa có ứng dụng nào được theo dõi. Nhấp vào nút + bên dưới để thêm.</string>
+</resources>
