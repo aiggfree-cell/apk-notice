@@ -110,13 +110,14 @@ class MainActivityViewModel(
         }
     }
 
-    fun addTrigger(packageName: String, appName: String, keyword: String, playSound: Boolean, vibrate: Boolean) {
+    fun addTrigger(packageName: String, appName: String, keyword: String, playSound: Boolean, vibrate: Boolean, ringtoneUri: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val existing = repository.getTriggerByPackage(packageName)
             val trigger = existing?.copy(
                 keyword = keyword,
                 playSound = playSound,
                 vibrate = vibrate,
+                ringtoneUri = ringtoneUri,
                 isEnabled = true
             ) ?: AppTrigger(
                 packageName = packageName,
@@ -124,6 +125,7 @@ class MainActivityViewModel(
                 keyword = keyword,
                 playSound = playSound,
                 vibrate = vibrate,
+                ringtoneUri = ringtoneUri,
                 isEnabled = true
             )
             repository.insertTrigger(trigger)

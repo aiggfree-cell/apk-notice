@@ -99,6 +99,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModelProvider
+import android.media.RingtoneManager
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.AppDatabase
 import com.example.data.AppTrigger
@@ -375,8 +379,8 @@ fun MainScreen(viewModel: MainActivityViewModel) {
             AddTriggerSheetContent(
                 installedApps = installedApps,
                 isLoading = isLoadingApps,
-                onAddTrigger = { pkg, name, kw, playSound, vibrate ->
-                    viewModel.addTrigger(pkg, name, kw, playSound, vibrate)
+                onAddTrigger = { pkg, name, kw, playSound, vibrate, ringtoneUri ->
+                    viewModel.addTrigger(pkg, name, kw, playSound, vibrate, ringtoneUri)
                     scope.launch { sheetState.hide() }.invokeOnCompletion {
                         if (!sheetState.isVisible) {
                             showAddSheet = false
@@ -935,7 +939,7 @@ fun ActiveAlarmScreen(
 fun AddTriggerSheetContent(
     installedApps: List<AppInfo>,
     isLoading: Boolean,
-    onAddTrigger: (packageName: String, appName: String, keyword: String, playSound: Boolean, vibrate: Boolean) -> Unit
+    onAddTrigger: (packageName: String, appName: String, keyword: String, playSound: Boolean, vibrate: Boolean, ringtoneUri: String) -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
     val filteredApps = remember(searchQuery, installedApps) {
@@ -953,6 +957,26 @@ fun AddTriggerSheetContent(
     var keyword by remember { mutableStateOf("") }
     var playSound by remember { mutableStateOf(true) }
     var vibrate by remember { mutableStateOf(true) }
+    var ringtoneUri by remember { mutableStateOf("") }
+    var selectedRingtoneName by remember { mutableStateOf("Nhạc chuông mặc định") }
+
+    val context = LocalContext.current
+    val ringtonePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            @Suppress("DEPRECATION")
+            val uri = result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+            if (uri != null) {
+                ringtoneUri = uri.toString()
+                val ringtone = RingtoneManager.getRingtone(context, uri)
+                selectedRingtoneName = ringtone?.getTitle(context) ?: "Nhạc chuông"
+            } else {
+                ringtoneUri = ""
+                selectedRingtoneName = "Không sử dụng nhạc chuông"
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -1191,6 +1215,55 @@ fun AddTriggerSheetContent(
                 )
             }
 
+            if (playSound) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 40.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .clickable {
+                            val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                                putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                                putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Chọn nhạc chuông báo thức")
+                                putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, if (ringtoneUri.isEmpty()) null else Uri.parse(ringtoneUri))
+                                putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                                putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                            }
+                            ringtonePickerLauncher.launch(intent)
+                        }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Nhạc chuông đang chọn",
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(1.dp))
+                        Text(
+                            text = selectedRingtoneName,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Text(
+                        text = "THAY ĐỔI",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+            }
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1220,7 +1293,7 @@ fun AddTriggerSheetContent(
             // Save Trigger Button
             Button(
                 onClick = {
-                    onAddTrigger(app.packageName, app.name, keyword, playSound, vibrate)
+                    onAddTrigger(app.packageName, app.name, keyword, playSound, vibrate, ringtoneUri)
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = RoundedCornerShape(16.dp),
